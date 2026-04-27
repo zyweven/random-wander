@@ -1,26 +1,22 @@
 {
   "manifest_version": 3,
   "name": "随机漫游",
-  "version": "1.0",
-  "description": "在新标签页随机打开用户设定的网址",
+  "version": "2.0",
+  "description": "在新标签页随机打开书签或自定义网站，支持多种随机模式、黑名单过滤和快捷控制面板",
   "permissions": [
     "storage",
     "tabs",
     "bookmarks"
   ],
   "action": {
-    "default_popup": "popup/popup.html"
+    "default_popup": "popup/popup.html",
+    "default_title": "随机漫游"
   },
   "background": {
-    "service_worker": "background.js",
-    "type": "module"
+    "service_worker": "background.js"
   },
   "chrome_url_overrides": {
     "newtab": "options/options.html"
   },
-  "options_page": "options/options.html",
-  "web_accessible_resources": [{
-    "resources": ["options/*"],
-    "matches": ["<all_urls>"]
-  }]
+  "options_page": "options/options.html"
 } 

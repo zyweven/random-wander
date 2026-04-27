@@ -1,21 +1,123 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="container">
-    <h2>随机漫游设置</h2>
-    <div class="switch-container">
-      <label class="switch">
-        <input type="checkbox" id="enableWander">
-        <span class="slider"></span>
-      </label>
-      <span>启用随机漫游</span>
-    </div>
-    <button id="openOptions">管理网址列表</button>
+  <div class="popup-container">
+    <header class="popup-header">
+      <div class="header-title">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z" fill="currentColor"/>
+          <path d="M13.5 7C15.1569 7 16.5 8.34315 16.5 10C16.5 11.3062 15.6681 12.4175 14.5068 12.8588C14.8748 13.2312 15.1121 13.7043 15.1121 14.2258C15.1121 15.2067 14.3181 16.0007 13.3373 16.0007C12.3564 16.0007 11.5624 15.2067 11.5624 14.2258C11.5624 13.7043 11.7997 13.2312 12.1677 12.8588C11.0064 12.4175 10.1745 11.3062 10.1745 10C10.1745 8.34315 11.5176 7 13.1745 7H13.5Z" fill="currentColor"/>
+        </svg>
+        <h1>随机漫游</h1>
+      </div>
+      <div class="status-indicator" id="statusIndicator">
+        <span class="status-dot"></span>
+        <span class="status-text">运行中</span>
+      </div>
+    </header>
+
+    <main class="popup-main">
+      <section class="control-section">
+        <div class="main-toggle">
+          <div class="toggle-label">
+            <span>随机漫游</span>
+            <span class="toggle-desc" id="toggleDesc">新标签页自动打开随机网站</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="enableToggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="mode-section">
+        <div class="section-label">随机模式</div>
+        <div class="mode-buttons" id="modeButtons">
+          <button class="mode-btn" data-mode="mixed" title="混合模式">
+            <svg class="mode-icon" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>混合</span>
+          </button>
+          <button class="mode-btn" data-mode="bookmarks" title="仅书签">
+            <svg class="mode-icon" viewBox="0 0 24 24" fill="none">
+              <path d="M19 21L12 17L5 21V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>书签</span>
+          </button>
+          <button class="mode-btn" data-mode="custom" title="仅自定义列表">
+            <svg class="mode-icon" viewBox="0 0 24 24" fill="none">
+              <path d="M9 5H7C6.46957 5 5.96086 5.21071 5.58579 5.58579C5.21071 5.96086 5 6.46957 5 7V19C5 19.5304 5.21071 20.0391 5.58579 20.4142C5.96086 20.7893 6.46957 21 7 21H17C17.5304 21 18.0391 20.7893 18.4142 20.4142C18.7893 20.0391 19 19.5304 19 19V7C19 6.46957 18.7893 5.96086 18.4142 5.58579C18.0391 5.21071 17.5304 5 17 5H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9 3H15V5H9V3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M8 9H16M8 13H16M8 17H12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>自定义</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="action-section">
+        <div class="action-buttons">
+          <button class="action-btn primary" id="randomNewTab">
+            <svg class="action-icon" viewBox="0 0 24 24" fill="none">
+              <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 2V8H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 18V12M9 15H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>新开标签</span>
+          </button>
+          <button class="action-btn secondary" id="randomCurrentTab">
+            <svg class="action-icon" viewBox="0 0 24 24" fill="none">
+              <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C14.5265 3 16.8373 4.03681 18.5 5.72792" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M15 3H21V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 18V12M9 15H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>当前标签</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="info-section">
+        <div class="info-card">
+          <div class="info-item">
+            <span class="info-label">可用链接</span>
+            <span class="info-value" id="totalUrls">0</span>
+          </div>
+          <div class="info-divider"></div>
+          <div class="info-item">
+            <span class="info-label">待访问</span>
+            <span class="info-value" id="remainingUrls">0</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="popup-footer">
+      <button class="footer-btn" id="openSettings">
+        <svg class="footer-icon" viewBox="0 0 24 24" fill="none">
+          <path d="M10.325 4.317C10.7557 3.5486 11.5116 3 12.3631 3C13.2146 3 13.9705 3.5486 14.4012 4.317L15.1881 5.713C15.3352 5.97215 15.6348 6.13756 15.9622 6.16775L17.5772 6.313C18.5418 6.39833 19.3483 7.11756 19.584 8.06077C19.8197 9.00398 19.4338 10.0271 18.6581 10.552L17.4064 11.397C17.1091 11.5968 16.9365 11.9383 16.9365 12.2995V13.7005C16.9365 14.0617 17.1091 14.4032 17.4064 14.603L18.6581 15.448C19.4338 15.9729 19.8197 16.996 19.584 17.9392C19.3483 18.8824 18.5418 19.6017 17.5772 19.687L15.9622 19.8322C15.6348 19.8624 15.3352 20.0278 15.1881 20.287L14.4012 21.683C13.9705 22.4514 13.2146 23 12.3631 23C11.5116 23 10.7557 22.4514 10.325 21.683L9.53807 20.287C9.39095 20.0278 9.09136 19.8624 8.76395 19.8322L7.14894 19.687C6.18435 19.6017 5.37784 18.8824 5.14214 17.9392C4.90644 16.996 5.29232 15.9729 6.06804 15.448L7.31974 14.603C7.61706 14.4032 7.78961 14.0617 7.78961 13.7005V12.2995C7.78961 11.9383 7.61706 11.5968 7.31974 11.397L6.06804 10.552C5.29232 10.0271 4.90644 9.00398 5.14214 8.06077C5.37784 7.11756 6.18435 6.39833 7.14894 6.313L8.76395 6.16775C9.09136 6.13756 9.39095 5.97215 9.53807 5.713L10.325 4.317Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>设置</span>
+      </button>
+      <button class="footer-btn" id="refreshCache">
+        <svg class="footer-icon" viewBox="0 0 24 24" fill="none">
+          <path d="M21.5 2V6H17.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M3 12C3 7.02944 7.02944 3 12 3C15.5354 3 18.6382 5.06899 20.25 8.25011" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2.5 22V18H6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M21 12C21 16.9706 16.9706 21 12 21C8.4646 21 5.36177 18.931 3.75 15.7499" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>刷新</span>
+      </button>
+    </footer>
   </div>
   <script src="popup.js"></script>
 </body>
-</html> 
+</html>
