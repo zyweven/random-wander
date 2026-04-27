@@ -1,49 +1,353 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>随机漫游 - 设置</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <div class="container">
-    <h1>随机漫游设置</h1>
-    
-    <!-- 创建新包 -->
-    <div class="package-create">
-      <input type="text" id="newPackageName" placeholder="输入新包名称">
-      <button id="createPackage">创建新包</button>
-    </div>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="header-content">
+        <div class="logo-section">
+          <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z" fill="currentColor"/>
+            <path d="M13.5 7C15.1569 7 16.5 8.34315 16.5 10C16.5 11.3062 15.6681 12.4175 14.5068 12.8588C14.8748 13.2312 15.1121 13.7043 15.1121 14.2258C15.1121 15.2067 14.3181 16.0007 13.3373 16.0007C12.3564 16.0007 11.5624 15.2067 11.5624 14.2258C11.5624 13.7043 11.7997 13.2312 12.1677 12.8588C11.0064 12.4175 10.1745 11.3062 10.1745 10C10.1745 8.34315 11.5176 7 13.1745 7H13.5Z" fill="currentColor"/>
+          </svg>
+          <div class="title-text">
+            <h1>随机漫游</h1>
+            <p>新标签页随机打开您喜欢的网站</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="status-badge" id="statusBadge">
+            <span class="status-dot"></span>
+            <span class="status-text">运行中</span>
+          </div>
+          <button class="quick-random-btn" id="quickRandomBtn">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2V6M12 18V22M4.93 4.93L7.76 7.76M16.24 16.24L19.07 19.07M2 12H6M18 12H22M4.93 19.07L7.76 16.24M16.24 7.76L19.07 4.93" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>随机打开</span>
+          </button>
+        </div>
+      </div>
+    </header>
 
-    <!-- URL输入区域 -->
-    <div class="url-input">
-      <input type="url" id="newUrl" placeholder="输入网址">
-      <select id="packageSelect">
-        <option value="">选择包...</option>
-      </select>
-      <button id="addUrl">添加</button>
-    </div>
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="general">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none">
+          <path d="M3 9L12 2L21 9V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V9Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9 21V12H15V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>常规设置</span>
+      </button>
+      <button class="tab-btn" data-tab="lists">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none">
+          <path d="M9 5H7C6.46957 5 5.96086 5.21071 5.58579 5.58579C5.21071 5.96086 5 6.46957 5 7V19C5 19.5304 5.21071 20.0391 5.58579 20.4142C5.96086 20.7893 6.46957 21 7 21H17C17.5304 21 18.0391 20.7893 18.4142 20.4142C18.7893 20.0391 19 19.5304 19 19V7C19 6.46957 18.7893 5.96086 18.4142 5.58579C18.0391 5.21071 17.5304 5 17 5H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9 3H15V5H9V3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 9H16M8 13H16M8 17H12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>网址列表</span>
+      </button>
+      <button class="tab-btn" data-tab="bookmarks">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none">
+          <path d="M19 21L12 17L5 21V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>书签管理</span>
+      </button>
+      <button class="tab-btn" data-tab="blacklist">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none">
+          <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M15 9L9 15M9 9L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>黑名单</span>
+      </button>
+    </nav>
 
-    <!-- 书签导入区域 -->
-    <div class="bookmark-import">
-      <button id="importBookmarks">从书签导入</button>
-      <div id="importControls" style="display: none;">
-        <select id="bookmarkFolder">
-          <option value="">选择书签文件夹...</option>
-        </select>
-        <select id="importPackageSelect">
-          <option value="">选择导入到的包...</option>
-          <option value="new">创建新包</option>
-        </select>
-        <input type="text" id="newImportPackageName" 
-               placeholder="新包名称" 
-               style="display: none;">
-        <button id="executeImport">导入</button>
+    <main class="main-content">
+      <section class="tab-content active" id="tab-general">
+        <div class="content-card">
+          <h2 class="card-title">基本设置</h2>
+          
+          <div class="setting-group">
+            <div class="setting-item">
+              <div class="setting-info">
+                <label class="setting-label">启用随机漫游</label>
+                <p class="setting-desc">开启后，新标签页将自动随机打开一个网站</p>
+              </div>
+              <label class="switch-large">
+                <input type="checkbox" id="enableWander" checked>
+                <span class="slider-large"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <h3 class="group-title">随机模式</h3>
+            <div class="mode-cards" id="modeCards">
+              <div class="mode-card active" data-mode="mixed">
+                <div class="mode-header">
+                  <svg class="mode-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="mode-label">混合模式</span>
+                </div>
+                <p class="mode-desc">同时使用自定义列表和书签中的网站</p>
+              </div>
+              <div class="mode-card" data-mode="bookmarks">
+                <div class="mode-header">
+                  <svg class="mode-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M19 21L12 17L5 21V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="mode-label">仅书签</span>
+                </div>
+                <p class="mode-desc">只使用浏览器书签中的网站</p>
+              </div>
+              <div class="mode-card" data-mode="custom">
+                <div class="mode-header">
+                  <svg class="mode-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 5H7C6.46957 5 5.96086 5.21071 5.58579 5.58579C5.21071 5.96086 5 6.46957 5 7V19C5 19.5304 5.21071 20.0391 5.58579 20.4142C5.96086 20.7893 6.46957 21 7 21H17C17.5304 21 18.0391 20.7893 18.4142 20.4142C18.7893 20.0391 19 19.5304 19 19V7C19 6.46957 18.7893 5.96086 18.4142 5.58579C18.0391 5.21071 17.5304 5 17 5H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M9 3H15V5H9V3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="mode-label">仅自定义</span>
+                </div>
+                <p class="mode-desc">只使用您手动添加的网址列表</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <h3 class="group-title">统计信息</h3>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon bookmarks">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M19 21L12 17L5 21V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-value" id="statBookmarks">0</span>
+                  <span class="stat-label">书签网站</span>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon custom">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M9 5H7C6.46957 5 5.96086 5.21071 5.58579 5.58579C5.21071 5.96086 5 6.46957 5 7V19C5 19.5304 5.21071 20.0391 5.58579 20.4142C5.96086 20.7893 6.46957 21 7 21H17C17.5304 21 18.0391 20.7893 18.4142 20.4142C18.7893 20.0391 19 19.5304 19 19V7C19 6.46957 18.7893 5.96086 18.4142 5.58579C18.0391 5.21071 17.5304 5 17 5H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M9 3H15V5H9V3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-value" id="statCustom">0</span>
+                  <span class="stat-label">自定义列表</span>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon blacklist">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M15 9L9 15M9 9L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-value" id="statBlacklist">0</span>
+                  <span class="stat-label">黑名单</span>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon total">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="stat-info">
+                  <span class="stat-value" id="statTotal">0</span>
+                  <span class="stat-label">可用总数</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-content" id="tab-lists">
+        <div class="content-card">
+          <div class="card-header">
+            <h2 class="card-title">自定义网址列表</h2>
+            <button class="btn-primary" id="createListBtn">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+                <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>新建列表</span>
+            </button>
+          </div>
+
+          <div class="list-container" id="listContainer">
+            <div class="empty-state" id="listsEmpty">
+              <svg class="empty-icon" viewBox="0 0 24 24" fill="none">
+                <path d="M9 5H7C6.46957 5 5.96086 5.21071 5.58579 5.58579C5.21071 5.96086 5 6.46957 5 7V19C5 19.5304 5.21071 20.0391 5.58579 20.4142C5.96086 20.7893 6.46957 21 7 21H17C17.5304 21 18.0391 20.7893 18.4142 20.4142C18.7893 20.0391 19 19.5304 19 19V7C19 6.46957 18.7893 5.96086 18.4142 5.58579C18.0391 5.21071 17.5304 5 17 5H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M9 3H15V5H9V3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <h3>还没有自定义列表</h3>
+              <p>创建一个列表来管理您的网址</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-content" id="tab-bookmarks">
+        <div class="content-card">
+          <div class="card-header">
+            <h2 class="card-title">书签文件夹选择</h2>
+            <button class="btn-secondary" id="refreshBookmarksBtn">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+                <path d="M21.5 2V6H17.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M3 12C3 7.02944 7.02944 3 12 3C15.5354 3 18.6382 5.06899 20.25 8.25011" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2.5 22V18H6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M21 12C21 16.9706 16.9706 21 12 21C8.4646 21 5.36177 18.931 3.75 15.7499" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>刷新</span>
+            </button>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-item">
+              <div class="setting-info">
+                <label class="setting-label">使用全部书签</label>
+                <p class="setting-desc">开启后将使用所有书签文件夹中的网站</p>
+              </div>
+              <label class="switch-large">
+                <input type="checkbox" id="useAllBookmarks" checked>
+                <span class="slider-large"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="bookmark-folder-container" id="bookmarkFolderContainer" style="display: none;">
+            <h3 class="group-title">选择书签文件夹</h3>
+            <div class="folder-tree" id="folderTree">
+              <div class="loading-state">
+                <div class="spinner"></div>
+                <span>加载书签中...</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-group" id="bookmarkPreview" style="display: none;">
+            <h3 class="group-title">书签预览</h3>
+            <div class="bookmark-preview-list" id="bookmarkPreviewList">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-content" id="tab-blacklist">
+        <div class="content-card">
+          <div class="card-header">
+            <h2 class="card-title">黑名单管理</h2>
+            <p class="card-subtitle">添加到黑名单的网站将不会被随机打开</p>
+          </div>
+
+          <div class="setting-group">
+            <div class="input-group">
+              <input type="text" id="blacklistInput" placeholder="输入网站域名（如：example.com 或 *.example.com）">
+              <button class="btn-primary" id="addBlacklistBtn">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>添加</span>
+              </button>
+            </div>
+            <p class="input-hint">支持通配符：*.example.com 匹配所有子域名</p>
+          </div>
+
+          <div class="blacklist-container" id="blacklistContainer">
+            <div class="empty-state" id="blacklistEmpty">
+              <svg class="empty-icon" viewBox="0 0 24 24" fill="none">
+                <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M15 9L9 15M9 9L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <h3>黑名单为空</h3>
+              <p>所有网站都将参与随机选择</p>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <button class="btn-danger-outline" id="clearBlacklistBtn">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+                <path d="M3 6H5H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6M8 6V4C8 3.46957 8.21071 2.96086 8.58579 2.58579C8.96086 2.21071 9.46957 2 10 2H14C14.5304 2 15.0391 2.21071 15.4142 2.58579C15.7893 2.96086 16 3.46957 16 4V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>清空黑名单</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="listModal">
+      <div class="modal-header">
+        <h3 class="modal-title">新建列表</h3>
+        <button class="modal-close" id="closeModal">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">列表名称</label>
+          <input type="text" id="listNameInput" placeholder="输入列表名称">
+        </div>
+        <div class="form-group">
+          <label class="form-label">列表描述 <span class="optional">（可选）</span></label>
+          <input type="text" id="listDescInput" placeholder="描述这个列表的用途">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="cancelModal">取消</button>
+        <button class="btn-primary" id="confirmModal">创建</button>
       </div>
     </div>
 
-    <!-- 包列表区域 -->
-    <div class="package-grid" id="packageList"></div>
+    <div class="modal" id="urlModal">
+      <div class="modal-header">
+        <h3 class="modal-title">添加网址</h3>
+        <button class="modal-close" id="closeUrlModal">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">网址</label>
+          <input type="url" id="urlInput" placeholder="https://example.com">
+          <p class="input-hint">请输入完整的网址，包括 http:// 或 https://</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">批量添加 <span class="optional">（可选）</span></label>
+          <textarea id="batchUrlInput" placeholder="每行一个网址&#10;https://example.com&#10;https://another.com"></textarea>
+          <p class="input-hint">每行输入一个网址，将批量添加到列表</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="cancelUrlModal">取消</button>
+        <button class="btn-primary" id="confirmUrlModal">添加</button>
+      </div>
+    </div>
   </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
   <script src="options.js"></script>
 </body>
-</html> 
+</html>
