@@ -1,49 +1,269 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>随机漫游 - 设置</title>
+  <link rel="stylesheet" href="../themes/base.css">
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <div class="container">
-    <h1>随机漫游设置</h1>
-    
-    <!-- 创建新包 -->
-    <div class="package-create">
-      <input type="text" id="newPackageName" placeholder="输入新包名称">
-      <button id="createPackage">创建新包</button>
-    </div>
+  <div class="options-container">
+    <header class="options-header">
+      <div class="header-left">
+        <h1>⚙️ 设置</h1>
+      </div>
+      <div class="header-right">
+        <div class="theme-selector">
+          <label for="themeSelect">主题:</label>
+          <select id="themeSelect">
+            <option value="light">明亮模式</option>
+            <option value="dark">暗黑模式</option>
+            <option value="minimal">极简模式</option>
+            <option value="gradient">渐变模式</option>
+          </select>
+        </div>
+        <button id="openDashboard" class="btn btn-primary">
+          <span>📊</span> 仪表盘
+        </button>
+      </div>
+    </header>
 
-    <!-- URL输入区域 -->
-    <div class="url-input">
-      <input type="url" id="newUrl" placeholder="输入网址">
-      <select id="packageSelect">
-        <option value="">选择包...</option>
-      </select>
-      <button id="addUrl">添加</button>
-    </div>
+    <div class="options-content">
+      <nav class="sidebar">
+        <ul class="nav-menu">
+          <li class="nav-item active" data-section="packages">
+            <span class="nav-icon">📦</span>
+            <span class="nav-text">URL包管理</span>
+          </li>
+          <li class="nav-item" data-section="bookmarks">
+            <span class="nav-icon">📚</span>
+            <span class="nav-text">书签导入</span>
+          </li>
+          <li class="nav-item" data-section="settings">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-text">系统设置</span>
+          </li>
+          <li class="nav-item" data-section="data">
+            <span class="nav-icon">💾</span>
+            <span class="nav-text">数据管理</span>
+          </li>
+        </ul>
+      </nav>
 
-    <!-- 书签导入区域 -->
-    <div class="bookmark-import">
-      <button id="importBookmarks">从书签导入</button>
-      <div id="importControls" style="display: none;">
-        <select id="bookmarkFolder">
-          <option value="">选择书签文件夹...</option>
-        </select>
-        <select id="importPackageSelect">
-          <option value="">选择导入到的包...</option>
-          <option value="new">创建新包</option>
-        </select>
-        <input type="text" id="newImportPackageName" 
-               placeholder="新包名称" 
-               style="display: none;">
-        <button id="executeImport">导入</button>
+      <main class="main-content">
+        <section id="packages-section" class="content-section active">
+          <h2>URL包管理</h2>
+          <p class="section-desc">创建和管理URL包，用于随机漫游</p>
+
+          <div class="create-package-section">
+            <h3>创建新包</h3>
+            <div class="input-group">
+              <input type="text" id="newPackageName" placeholder="输入新包名称">
+              <button id="createPackage" class="btn btn-primary">创建</button>
+            </div>
+          </div>
+
+          <div class="add-url-section">
+            <h3>添加URL</h3>
+            <div class="input-group">
+              <input type="url" id="newUrl" placeholder="输入网址 (例如: https://example.com)">
+              <select id="packageSelect">
+                <option value="">选择包...</option>
+              </select>
+              <button id="addUrl" class="btn btn-primary">添加</button>
+            </div>
+          </div>
+
+          <div class="packages-section">
+            <h3>包列表</h3>
+            <div class="package-grid" id="packageList">
+              <div class="empty-state">
+                <div class="empty-icon">📦</div>
+                <p>暂无URL包</p>
+                <p class="empty-hint">创建一个新包开始使用</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="bookmarks-section" class="content-section">
+          <h2>书签导入</h2>
+          <p class="section-desc">从浏览器书签导入URL到漫游包</p>
+
+          <div class="import-section">
+            <button id="importBookmarks" class="btn btn-primary">
+              <span>📚</span> 从书签导入
+            </button>
+
+            <div id="importControls" style="display: none;" class="import-controls">
+              <div class="import-form">
+                <div class="form-group">
+                  <label>选择书签文件夹</label>
+                  <select id="bookmarkFolder">
+                    <option value="">加载中...</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>导入到</label>
+                  <select id="importPackageSelect">
+                    <option value="">选择导入到的包...</option>
+                    <option value="new">创建新包</option>
+                  </select>
+                </div>
+                <div class="form-group" id="newPackageGroup" style="display: none;">
+                  <label>新包名称</label>
+                  <input type="text" id="newImportPackageName" placeholder="输入新包名称">
+                </div>
+                <div class="form-actions">
+                  <button id="cancelImport" class="btn btn-secondary">取消</button>
+                  <button id="executeImport" class="btn btn-primary">开始导入</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="settings-section" class="content-section">
+          <h2>系统设置</h2>
+          <p class="section-desc">配置扩展的行为和外观</p>
+
+          <div class="settings-group">
+            <h3>漫游设置</h3>
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-title">启用随机漫游</div>
+                <div class="setting-desc">开启后，新标签页将随机打开一个URL</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="enableWander">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>主题设置</h3>
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-title">选择主题</div>
+                <div class="setting-desc">选择您喜欢的界面主题</div>
+              </div>
+              <select id="themeSelectSetting" class="theme-select-setting">
+                <option value="light">☀️ 明亮模式</option>
+                <option value="dark">🌙 暗黑模式</option>
+                <option value="minimal">📄 极简模式</option>
+                <option value="gradient">🎨 渐变模式</option>
+              </select>
+            </div>
+
+            <div class="theme-preview">
+              <div class="preview-card light-preview" data-theme="light">
+                <div class="preview-header"></div>
+                <div class="preview-body">
+                  <div class="preview-line"></div>
+                  <div class="preview-line short"></div>
+                </div>
+              </div>
+              <div class="preview-card dark-preview" data-theme="dark">
+                <div class="preview-header"></div>
+                <div class="preview-body">
+                  <div class="preview-line"></div>
+                  <div class="preview-line short"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>统计设置</h3>
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-title">记录漫游行为</div>
+                <div class="setting-desc">记录您的漫游行为用于统计分析</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="enableLogging" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-item">
+              <div class="setting-info">
+                <div class="setting-title">自动刷新统计</div>
+                <div class="setting-desc">每次打开仪表盘时自动刷新统计数据</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="autoRefresh" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section id="data-section" class="content-section">
+          <h2>数据管理</h2>
+          <p class="section-desc">导出、导入或重置扩展数据</p>
+
+          <div class="data-actions">
+            <div class="action-card">
+              <div class="action-icon">📥</div>
+              <h3>导出数据</h3>
+              <p>导出所有设置、统计数据和漫游日志</p>
+              <button id="exportData" class="btn btn-primary">导出</button>
+            </div>
+
+            <div class="action-card">
+              <div class="action-icon">📤</div>
+              <h3>导入数据</h3>
+              <p>从之前导出的文件恢复数据</p>
+              <button id="importData" class="btn btn-secondary">导入</button>
+            </div>
+
+            <div class="action-card danger">
+              <div class="action-icon">🗑️</div>
+              <h3>重置数据</h3>
+              <p>清除所有统计数据和日志记录</p>
+              <button id="resetData" class="btn btn-danger">重置</button>
+            </div>
+          </div>
+
+          <div class="storage-info-section">
+            <h3>存储信息</h3>
+            <div class="storage-display">
+              <div class="storage-bar">
+                <div class="storage-used" id="storageUsedBar"></div>
+              </div>
+              <div class="storage-text">
+                <span id="storageUsedText">计算中...</span>
+                <span id="storageTotalText"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept=".json" style="display: none;">
+
+  <div id="confirmModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">确认操作</h3>
+        <button class="modal-close" id="closeModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="modalMessage">确定要执行此操作吗？</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modalCancel">取消</button>
+        <button class="btn btn-primary" id="modalConfirm">确认</button>
       </div>
     </div>
-
-    <!-- 包列表区域 -->
-    <div class="package-grid" id="packageList"></div>
   </div>
+
+  <script src="../lib/themeEngine.js"></script>
+  <script src="../lib/dataStorage.js"></script>
   <script src="options.js"></script>
 </body>
-</html> 
+</html>

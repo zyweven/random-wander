@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>随机漫游 - 智能仪表盘</title>
+  <link rel="stylesheet" href="../themes/base.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <header class="dashboard-header">
+      <div class="header-left">
+        <h1>📊 智能仪表盘</h1>
+        <span class="subtitle">书签统计与漫游行为分析</span>
+      </div>
+      <div class="header-right">
+        <div class="theme-selector">
+          <label for="themeSelect">主题:</label>
+          <select id="themeSelect">
+            <option value="light">明亮模式</option>
+            <option value="dark">暗黑模式</option>
+            <option value="minimal">极简模式</option>
+            <option value="gradient">渐变模式</option>
+          </select>
+        </div>
+        <div class="header-actions">
+          <button id="refreshBtn" class="btn btn-primary">
+            <span>🔄</span> 刷新数据
+          </button>
+          <button id="exportBtn" class="btn btn-secondary">
+            <span>📥</span> 导出数据
+          </button>
+          <button id="resetBtn" class="btn btn-danger">
+            <span>🗑️</span> 重置数据
+          </button>
+          <button id="openOptions" class="btn btn-secondary">
+            <span>⚙️</span> 设置
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="stats-overview">
+      <div class="stat-card card" id="totalBookmarksCard">
+        <div class="stat-icon">📚</div>
+        <div class="stat-content">
+          <div class="stat-value" id="totalBookmarks">--</div>
+          <div class="stat-label">书签总数</div>
+        </div>
+      </div>
+      <div class="stat-card card" id="totalWandersCard">
+        <div class="stat-icon">🌐</div>
+        <div class="stat-content">
+          <div class="stat-value" id="totalWanders">--</div>
+          <div class="stat-label">漫游次数</div>
+        </div>
+      </div>
+      <div class="stat-card card" id="totalCategoriesCard">
+        <div class="stat-icon">🏷️</div>
+        <div class="stat-content">
+          <div class="stat-value" id="totalCategories">--</div>
+          <div class="stat-label">分类数量</div>
+        </div>
+      </div>
+      <div class="stat-card card" id="totalDomainsCard">
+        <div class="stat-icon">🌍</div>
+        <div class="stat-content">
+          <div class="stat-value" id="totalDomains">--</div>
+          <div class="stat-label">站点数量</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-content">
+      <div class="dashboard-grid">
+        <div class="chart-section card">
+          <div class="section-header">
+            <h3>📈 书签分类占比</h3>
+          </div>
+          <div class="chart-container">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-section card">
+          <div class="section-header">
+            <h3>📊 热门站点排行</h3>
+          </div>
+          <div class="chart-container">
+            <canvas id="domainChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-section card full-width">
+          <div class="section-header">
+            <h3>📉 漫游行为趋势</h3>
+            <div class="chart-controls">
+              <select id="trendPeriod">
+                <option value="7">最近7天</option>
+                <option value="14">最近14天</option>
+                <option value="30">最近30天</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+
+        <div class="data-section card">
+          <div class="section-header">
+            <h3>🔥 热门书签</h3>
+          </div>
+          <div class="data-list" id="topBookmarksList">
+            <div class="empty-state">
+              <div class="empty-icon">📋</div>
+              <p>暂无数据</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-section card">
+          <div class="section-header">
+            <h3>📜 最近漫游记录</h3>
+          </div>
+          <div class="data-list" id="recentWandersList">
+            <div class="empty-state">
+              <div class="empty-icon">🚀</div>
+              <p>暂无漫游记录</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-section card">
+          <div class="section-header">
+            <h3>💾 存储信息</h3>
+          </div>
+          <div class="storage-info" id="storageInfo">
+            <div class="storage-bar">
+              <div class="storage-used" id="storageUsed"></div>
+            </div>
+            <div class="storage-details">
+              <span id="storageUsedText">计算中...</span>
+              <span id="storagePercent"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-section card">
+          <div class="section-header">
+            <h3>📁 目录结构</h3>
+          </div>
+          <div class="folder-tree" id="folderTree">
+            <div class="empty-state">
+              <div class="empty-icon">📂</div>
+              <p>加载中...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="exportModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>数据导出</h3>
+        <button class="modal-close" id="closeExportModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>选择要导出的数据类型：</p>
+        <div class="export-options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="exportBookmarks" checked>
+            <span>书签统计数据</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="exportWanderLogs" checked>
+            <span>漫游行为日志</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="exportTheme" checked>
+            <span>主题设置</span>
+          </label>
+        </div>
+        <div class="export-format">
+          <label for="exportFormat">导出格式:</label>
+          <select id="exportFormat">
+            <option value="json">JSON</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelExport">取消</button>
+        <button class="btn btn-primary" id="confirmExport">确认导出</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resetModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>⚠️ 确认重置</h3>
+        <button class="modal-close" id="closeResetModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>确定要重置所有统计数据吗？此操作不可撤销。</p>
+        <div class="reset-options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="resetStats" checked>
+            <span>重置书签统计</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="resetLogs" checked>
+            <span>重置漫游日志</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="resetTheme">
+            <span>重置主题设置</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelReset">取消</button>
+        <button class="btn btn-danger" id="confirmReset">确认重置</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept=".json" style="display: none;">
+
+  <script src="../lib/themeEngine.js"></script>
+  <script src="../lib/chartRenderer.js"></script>
+  <script src="../lib/bookmarkStats.js"></script>
+  <script src="../lib/wanderLog.js"></script>
+  <script src="../lib/dataStorage.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
