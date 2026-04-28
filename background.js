@@ -170,6 +170,48 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           }
           break;
           
+        case 'createTab':
+          if (message.url) {
+            const tab = await chrome.tabs.create({ url: message.url });
+            sendResponse({ success: true, tabId: tab.id });
+          } else {
+            sendResponse({ success: false, message: '缺少URL参数' });
+          }
+          break;
+          
+        case 'openOptionsPage':
+          await chrome.runtime.openOptionsPage();
+          sendResponse({ success: true });
+          break;
+          
+        case 'getActiveTabUrl':
+          const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+          if (tab && tab.url) {
+            sendResponse({ success: true, url: tab.url });
+          } else {
+            sendResponse({ success: false, message: '无法获取当前标签页URL' });
+          }
+          break;
+          
+        case 'addUrlToPackage':
+          if (message.url && message.packageName) {
+            const { packages = {} } = await chrome.storage.sync.get(['packages']);
+            if (!packages[message.packageName]) {
+              packages[message.packageName] = { urls: [], enabled: true };
+            }
+            if (!packages[message.packageName].urls.includes(message.url)) {
+              packages[message.packageName].urls.push(message.url);
+              await chrome.storage.sync.set({ packages });
+              await updateEnabledUrlsCache();
+              sendResponse({ success: true });
+            } else {
+              sendResponse({ success: false, message: 'URL已存在' });
+            }
+          } else {
+            sendResponse({ success: false, message: '缺少必要参数' });
+          }
+          break;
+          
         default:
           sendResponse({ success: false, message: '未知的消息类型' });
       }

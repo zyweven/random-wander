@@ -719,7 +719,7 @@
         const response = await chrome.runtime.sendMessage({ type: 'getRandomUrl' });
         
         if (response && response.url) {
-          await chrome.tabs.create({ url: response.url });
+          await chrome.runtime.sendMessage({ type: 'createTab', url: response.url });
           
           this.showInfoPanel({
             url: response.url,
@@ -743,9 +743,11 @@
 
     async addCurrentToBlacklist() {
       try {
-        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-        if (tab && tab.url) {
-          await this.addToBlacklist(tab.url);
+        const response = await chrome.runtime.sendMessage({ type: 'getActiveTabUrl' });
+        if (response && response.success && response.url) {
+          await this.addToBlacklist(response.url);
+        } else {
+          alert('无法获取当前页面URL');
         }
       } catch (e) {
         console.error('Failed to add to blacklist:', e);
@@ -754,15 +756,15 @@
 
     async addToBlacklist(url) {
       try {
-        const result = await chrome.storage.sync.get(['blacklist']);
-        const blacklist = result.blacklist || [];
+        const response = await chrome.runtime.sendMessage({ 
+          type: 'addToBlacklist', 
+          url: url 
+        });
         
-        if (!blacklist.includes(url)) {
-          blacklist.push(url);
-          await chrome.storage.sync.set({ blacklist });
+        if (response && response.success) {
           alert('已将网址添加到黑名单');
         } else {
-          alert('该网址已在黑名单中');
+          alert(response?.message || '该网址已在黑名单中');
         }
       } catch (e) {
         console.error('Failed to add to blacklist:', e);
@@ -771,27 +773,16 @@
 
     async addToCustomList(url) {
       try {
-        const result = await chrome.storage.sync.get(['packages']);
-        const packages = result.packages || {};
+        const response = await chrome.runtime.sendMessage({ 
+          type: 'addUrlToPackage', 
+          url: url,
+          packageName: '默认分类'
+        });
         
-        const packageNames = Object.keys(packages);
-        let selectedPackage;
-        
-        if (packageNames.length === 0) {
-          packages['默认分类'] = { urls: [], enabled: true };
-          selectedPackage = '默认分类';
+        if (response && response.success) {
+          alert('已将网址添加到 "默认分类"');
         } else {
-          selectedPackage = packageNames[0];
-        }
-        
-        if (!packages[selectedPackage].urls.includes(url)) {
-          packages[selectedPackage].urls.push(url);
-          await chrome.storage.sync.set({ packages });
-          alert(`已将网址添加到 "${selectedPackage}"`);
-          
-          chrome.runtime.sendMessage({ type: 'updateCache' });
-        } else {
-          alert('该网址已存在于列表中');
+          alert(response?.message || '该网址已存在于列表中');
         }
       } catch (e) {
         console.error('Failed to add to custom list:', e);
@@ -800,7 +791,7 @@
 
     async openBookmarks() {
       try {
-        await chrome.runtime.openOptionsPage();
+        await chrome.runtime.sendMessage({ type: 'openOptionsPage' });
       } catch (e) {
         console.error('Failed to open options:', e);
       }
