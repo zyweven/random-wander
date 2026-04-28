@@ -1,26 +1,41 @@
 {
   "manifest_version": 3,
   "name": "随机漫游",
-  "version": "1.0",
-  "description": "在新标签页随机打开用户设定的网址",
+  "version": "2.0",
+  "description": "在新标签页随机打开用户设定的网址，新增悬浮式快捷控制面板",
   "permissions": [
     "storage",
     "tabs",
-    "bookmarks"
+    "bookmarks",
+    "activeTab",
+    "scripting"
   ],
   "action": {
     "default_popup": "popup/popup.html"
   },
   "background": {
-    "service_worker": "background.js",
-    "type": "module"
+    "service_worker": "background.js"
   },
   "chrome_url_overrides": {
     "newtab": "options/options.html"
   },
   "options_page": "options/options.html",
+  "content_scripts": [{
+    "matches": ["<all_urls>"],
+    "js": ["content/content.js"],
+    "css": ["content/content.css"],
+    "run_at": "document_end"
+  }],
+  "commands": {
+    "toggle-panel": {
+      "suggested_key": {
+        "default": "Alt+R"
+      },
+      "description": "显示/隐藏控制面板"
+    }
+  },
   "web_accessible_resources": [{
-    "resources": ["options/*"],
+    "resources": ["options/*", "content/*"],
     "matches": ["<all_urls>"]
   }]
 } 
