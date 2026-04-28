@@ -1,96 +1,120 @@
-// 使用 chrome.storage.session 来存储缓存，这样在 service worker 重启时数据不会丢失
+let enabledUrlsCache = [];
+let unusedIndexesCache = [];
+
 async function updateEnabledUrlsCache() {
-  const { packages = {}, blacklist = [] } = await chrome.storage.sync.get(['packages', 'blacklist']);
-  const enabledUrls = Object.values(packages)
-    .filter(pkg => pkg.enabled)
-    .flatMap(pkg => {
-      return pkg.urls.filter(url => !blacklist.includes(url));
-    });
-
-  console.log('Enabled URLs:', enabledUrls);
-
-  if (enabledUrls.length === 0) {
-    await chrome.storage.session.clear();
-    console.log('Cache cleared');
-    return;
+  try {
+    const result = await chrome.storage.sync.get(['packages', 'blacklist']);
+    const packages = result.packages || {};
+    const blacklist = result.blacklist || [];
+    
+    enabledUrlsCache = [];
+    
+    for (const pkgName in packages) {
+      const pkg = packages[pkgName];
+      if (pkg.enabled && pkg.urls) {
+        for (const url of pkg.urls) {
+          if (!blacklist.includes(url)) {
+            enabledUrlsCache.push(url);
+          }
+        }
+      }
+    }
+    
+    console.log('Enabled URLs:', enabledUrlsCache);
+    
+    if (enabledUrlsCache.length === 0) {
+      unusedIndexesCache = [];
+      console.log('Cache cleared');
+      return;
+    }
+    
+    unusedIndexesCache = [];
+    for (let i = 0; i < enabledUrlsCache.length; i++) {
+      unusedIndexesCache.push(i);
+    }
+    
+    shuffleUnusedIndexes();
+  } catch (e) {
+    console.error('Error updating cache:', e);
   }
-
-  await chrome.storage.session.set({
-    enabledUrls,
-    unusedIndexes: Array.from({ length: enabledUrls.length }, (_, i) => i)
-  });
-  
-  await shuffleUnusedIndexes();
 }
 
-// 打乱索引顺序
-async function shuffleUnusedIndexes() {
-  const { unusedIndexes = [] } = await chrome.storage.session.get(['unusedIndexes']);
-  
-  for (let i = unusedIndexes.length - 1; i > 0; i--) {
+function shuffleUnusedIndexes() {
+  for (let i = unusedIndexesCache.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [unusedIndexes[i], unusedIndexes[j]] = [unusedIndexes[j], unusedIndexes[i]];
+    const temp = unusedIndexesCache[i];
+    unusedIndexesCache[i] = unusedIndexesCache[j];
+    unusedIndexesCache[j] = temp;
   }
-  
-  await chrome.storage.session.set({ unusedIndexes });
 }
 
-// 获取下一个随机URL
 async function getNextRandomUrl() {
-  const { enabledUrls = [], unusedIndexes = [] } = await chrome.storage.session.get(['enabledUrls', 'unusedIndexes']);
-  
-  console.log('Current enabled URLs:', enabledUrls);
-  console.log('Current unused indexes:', unusedIndexes);
+  console.log('Current enabled URLs:', enabledUrlsCache);
+  console.log('Current unused indexes:', unusedIndexesCache);
 
-  if (enabledUrls.length === 0) return null;
+  if (enabledUrlsCache.length === 0) return null;
   
-  if (unusedIndexes.length === 0) {
-    await chrome.storage.session.set({
-      unusedIndexes: Array.from({ length: enabledUrls.length }, (_, i) => i)
-    });
-    await shuffleUnusedIndexes();
+  if (unusedIndexesCache.length === 0) {
+    unusedIndexesCache = [];
+    for (let i = 0; i < enabledUrlsCache.length; i++) {
+      unusedIndexesCache.push(i);
+    }
+    shuffleUnusedIndexes();
     return getNextRandomUrl();
   }
   
-  const remainingIndexes = unusedIndexes.slice(0, -1);
-  const selectedIndex = unusedIndexes[unusedIndexes.length - 1];
-  
-  await chrome.storage.session.set({ unusedIndexes: remainingIndexes });
-  return enabledUrls[selectedIndex];
+  const selectedIndex = unusedIndexesCache.pop();
+  return enabledUrlsCache[selectedIndex];
 }
 
-// 获取URL的详细信息
 async function getUrlInfo(url) {
-  const { packages = {}, blacklist = [], visitCounts = {} } = await chrome.storage.sync.get(['packages', 'blacklist', 'visitCounts']);
-  
-  let category = '未分类';
-  for (const [pkgName, pkg] of Object.entries(packages)) {
-    if (pkg.urls.includes(url)) {
-      category = pkgName;
-      break;
+  try {
+    const result = await chrome.storage.sync.get(['packages', 'blacklist', 'visitCounts']);
+    const packages = result.packages || {};
+    const blacklist = result.blacklist || [];
+    const visitCounts = result.visitCounts || {};
+    
+    let category = '未分类';
+    for (const pkgName in packages) {
+      const pkg = packages[pkgName];
+      if (pkg.urls && pkg.urls.includes(url)) {
+        category = pkgName;
+        break;
+      }
     }
+    
+    const isBlacklisted = blacklist.includes(url);
+    const visitCount = visitCounts[url] || 0;
+    
+    return {
+      url: url,
+      category: category,
+      isBlacklisted: isBlacklisted,
+      visitCount: visitCount
+    };
+  } catch (e) {
+    console.error('Error getting URL info:', e);
+    return {
+      url: url,
+      category: '未分类',
+      isBlacklisted: false,
+      visitCount: 0
+    };
   }
-  
-  const isBlacklisted = blacklist.includes(url);
-  const visitCount = visitCounts[url] || 0;
-  
-  return {
-    url,
-    category,
-    isBlacklisted,
-    visitCount
-  };
 }
 
-// 记录URL访问次数
 async function recordUrlVisit(url) {
-  const { visitCounts = {} } = await chrome.storage.sync.get(['visitCounts']);
-  visitCounts[url] = (visitCounts[url] || 0) + 1;
-  await chrome.storage.sync.set({ visitCounts });
+  try {
+    const result = await chrome.storage.sync.get(['visitCounts']);
+    const visitCounts = result.visitCounts || {};
+    visitCounts[url] = (visitCounts[url] || 0) + 1;
+    await chrome.storage.sync.set({ visitCounts: visitCounts });
+  } catch (e) {
+    console.error('Error recording visit:', e);
+  }
 }
 
-// 监听存储变化
-chrome.storage.onChanged.addListener((changes, namespace) => {
+chrome.storage.onChanged.addListener(function(changes, namespace) {
   if (namespace === 'sync') {
     if (changes.packages || changes.blacklist) {
       updateEnabledUrlsCache();
@@ -98,8 +122,7 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
   }
 });
 
-// 处理新标签页
-chrome.tabs.onCreated.addListener(async (tab) => {
+chrome.tabs.onCreated.addListener(async function(tab) {
   if (tab.pendingUrl !== 'chrome://newtab/' && tab.pendingUrl !== 'about:blank') {
     return;
   }
@@ -108,13 +131,14 @@ chrome.tabs.onCreated.addListener(async (tab) => {
   if (url) {
     console.log('Navigating to URL:', url);
     await recordUrlVisit(url);
-    chrome.tabs.update(tab.id, { url });
+    chrome.tabs.update(tab.id, { url: url });
   }
 });
 
-// 添加消息监听
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  const handleMessage = async () => {
+chrome.runtime.onMessage.addListener(function(message, sender, sendResponse) {
+  console.log('Message received:', message.type);
+  
+  async function handleMessage() {
     try {
       switch (message.type) {
         case 'updateCache':
@@ -127,8 +151,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           if (url) {
             const urlInfo = await getUrlInfo(url);
             await recordUrlVisit(url);
-            sendResponse({ 
-              success: true, 
+            sendResponse({
+              success: true,
               url: urlInfo.url,
               visitCount: urlInfo.visitCount,
               category: urlInfo.category,
@@ -150,10 +174,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           
         case 'addToBlacklist':
           if (message.url) {
-            const { blacklist = [] } = await chrome.storage.sync.get(['blacklist']);
-            if (!blacklist.includes(message.url)) {
+            const result = await chrome.storage.sync.get(['blacklist']);
+            const blacklist = result.blacklist || [];
+            
+            if (blacklist.indexOf(message.url) === -1) {
               blacklist.push(message.url);
-              await chrome.storage.sync.set({ blacklist });
+              await chrome.storage.sync.set({ blacklist: blacklist });
+              await updateEnabledUrlsCache();
               sendResponse({ success: true });
             } else {
               sendResponse({ success: false, message: 'URL已在黑名单中' });
@@ -163,9 +190,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           
         case 'removeFromBlacklist':
           if (message.url) {
-            const { blacklist = [] } = await chrome.storage.sync.get(['blacklist']);
-            const newBlacklist = blacklist.filter(u => u !== message.url);
+            const result = await chrome.storage.sync.get(['blacklist']);
+            const blacklist = result.blacklist || [];
+            const newBlacklist = blacklist.filter(function(u) { return u !== message.url; });
             await chrome.storage.sync.set({ blacklist: newBlacklist });
+            await updateEnabledUrlsCache();
             sendResponse({ success: true });
           }
           break;
@@ -185,9 +214,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           break;
           
         case 'getActiveTabUrl':
-          const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-          if (tab && tab.url) {
-            sendResponse({ success: true, url: tab.url });
+          const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+          if (tabs && tabs[0] && tabs[0].url) {
+            sendResponse({ success: true, url: tabs[0].url });
           } else {
             sendResponse({ success: false, message: '无法获取当前标签页URL' });
           }
@@ -195,13 +224,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           
         case 'addUrlToPackage':
           if (message.url && message.packageName) {
-            const { packages = {} } = await chrome.storage.sync.get(['packages']);
+            const result = await chrome.storage.sync.get(['packages']);
+            const packages = result.packages || {};
+            
             if (!packages[message.packageName]) {
               packages[message.packageName] = { urls: [], enabled: true };
             }
-            if (!packages[message.packageName].urls.includes(message.url)) {
+            
+            if (!packages[message.packageName].urls) {
+              packages[message.packageName].urls = [];
+            }
+            
+            if (packages[message.packageName].urls.indexOf(message.url) === -1) {
               packages[message.packageName].urls.push(message.url);
-              await chrome.storage.sync.set({ packages });
+              await chrome.storage.sync.set({ packages: packages });
               await updateEnabledUrlsCache();
               sendResponse({ success: true });
             } else {
@@ -219,21 +255,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       console.error('Error handling message:', error);
       sendResponse({ success: false, message: error.message });
     }
-  };
+  }
   
   handleMessage();
   return true;
 });
 
-// 监听快捷键命令
-chrome.commands.onCommand.addListener(async (command) => {
+chrome.commands.onCommand.addListener(async function(command) {
   console.log('Command received:', command);
   
   if (command === 'toggle-panel') {
     try {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (tab && tab.id) {
-        await chrome.tabs.sendMessage(tab.id, { type: 'togglePanel' });
+      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (tabs && tabs[0] && tabs[0].id) {
+        await chrome.tabs.sendMessage(tabs[0].id, { type: 'togglePanel' });
       }
     } catch (error) {
       console.error('Failed to send toggle command:', error);
@@ -241,5 +276,5 @@ chrome.commands.onCommand.addListener(async (command) => {
   }
 });
 
-// 初始化缓存
-updateEnabledUrlsCache(); 
+console.log('Background script initializing...');
+updateEnabledUrlsCache();
