@@ -1,21 +1,89 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>随机漫游</title>
+  <link rel="stylesheet" href="../themes/base.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="container">
-    <h2>随机漫游设置</h2>
-    <div class="switch-container">
-      <label class="switch">
-        <input type="checkbox" id="enableWander">
-        <span class="slider"></span>
-      </label>
-      <span>启用随机漫游</span>
+  <div class="popup-container">
+    <header class="popup-header">
+      <div class="header-left">
+        <h1>随机漫游</h1>
+      </div>
+      <div class="header-right">
+        <button id="themeToggle" class="icon-btn" title="切换主题">🌙</button>
+      </div>
+    </header>
+
+    <div class="quick-stats">
+      <div class="stat-item">
+        <div class="stat-icon">📦</div>
+        <div class="stat-info">
+          <span class="stat-value" id="packageCount">--</span>
+          <span class="stat-label">包</span>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">🔗</div>
+        <div class="stat-info">
+          <span class="stat-value" id="urlCount">--</span>
+          <span class="stat-label">URL</span>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">🌐</div>
+        <div class="stat-info">
+          <span class="stat-value" id="wanderCount">--</span>
+          <span class="stat-label">漫游</span>
+        </div>
+      </div>
     </div>
-    <button id="openOptions">管理网址列表</button>
+
+    <div class="main-controls">
+      <div class="control-item">
+        <div class="control-info">
+          <span class="control-label">启用随机漫游</span>
+          <span class="control-desc" id="statusDesc">未启用</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="enableWander">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <button id="randomNow" class="action-btn primary">
+        <span class="btn-icon">🎲</span>
+        <span class="btn-text">立即漫游</span>
+      </button>
+    </div>
+
+    <div class="action-buttons">
+      <button id="openDashboard" class="action-btn">
+        <span class="btn-icon">📊</span>
+        <span class="btn-text">仪表盘</span>
+      </button>
+      <button id="openOptions" class="action-btn">
+        <span class="btn-icon">⚙️</span>
+        <span class="btn-text">设置</span>
+      </button>
+    </div>
+
+    <div class="recent-wanders" id="recentSection" style="display: none;">
+      <div class="section-header">
+        <span class="section-title">最近漫游</span>
+      </div>
+      <div class="recent-list" id="recentList">
+      </div>
+    </div>
   </div>
+
+  <script src="../lib/themeEngine.js"></script>
+  <script src="../lib/wanderLog.js"></script>
   <script src="popup.js"></script>
 </body>
-</html> 
+</html>

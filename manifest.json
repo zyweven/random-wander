@@ -1,26 +1,34 @@
 {
   "manifest_version": 3,
   "name": "随机漫游",
-  "version": "1.0",
-  "description": "在新标签页随机打开用户设定的网址",
+  "version": "2.0",
+  "description": "在新标签页随机打开用户设定的网址，集成书签统计、行为追踪与智能仪表盘",
   "permissions": [
     "storage",
     "tabs",
-    "bookmarks"
+    "bookmarks",
+    "history",
+    "activeTab",
+    "scripting"
   ],
   "action": {
-    "default_popup": "popup/popup.html"
+    "default_popup": "popup/popup.html",
+    "default_title": "随机漫游"
   },
   "background": {
-    "service_worker": "background.js",
-    "type": "module"
+    "service_worker": "background.js"
   },
   "chrome_url_overrides": {
     "newtab": "options/options.html"
   },
   "options_page": "options/options.html",
-  "web_accessible_resources": [{
-    "resources": ["options/*"],
-    "matches": ["<all_urls>"]
-  }]
+  "web_accessible_resources": [
+    {
+      "resources": ["options/*", "popup/*", "dashboard/*", "lib/*", "themes/*"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; style-src 'self' 'unsafe-inline';"
+  }
 } 
